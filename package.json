@@ -1,0 +1,26 @@
+{
+  "name": "topupku-web",
+  "version": "1.0.0",
+  "description": "Website Top-Up Game & Voucher Online Topupku (Google Stitch UI Integration & PRD Implementation)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "topupku",
+    "google-stitch",
+    "mcp",
+    "game-topup",
+    "ecommerce"
+  ],
+  "author": "Topupku",
+  "license": "MIT",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
+    "axios": "^1.21.1",
+    "dotenv": "^16.6.1",
+    "midtrans-client": "^1.4.3",
+    "pptxgenjs": "^4.0.1"
+  }
+}

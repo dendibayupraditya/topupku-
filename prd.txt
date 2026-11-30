@@ -1,0 +1,105 @@
+Tentu! Berikut adalah draf **Product Requirement Document (PRD)** untuk website top-up game bernama **Topupku** dengan tema warna putih dan biru, serta dilengkapi fitur *popup* iklan diskon di halaman utama (*home*).
+
+---
+
+# Product Requirement Document (PRD)
+
+## Nama Produk: Website Top-Up Game "Topupku"
+
+**Versi:** 1.0
+
+**Tanggal:** 12 Oktober 2026
+
+**Status:** Draf / Perencanaan
+
+---
+
+## 1. Gambaran Umum Produk (Product Overview)
+
+**Topupku** adalah platform *e-commerce* berbasis web yang menyediakan layanan top-up mata uang/item game online populer secara instan, aman, dan terpercaya (seperti Mobile Legends, Free Fire, PUBG Mobile, dll). Website ini dirancang dengan antarmuka yang bersih (*clean*), modern, dan mendominasi warna **Putih dan Biru** untuk mencatatkan kesan profesional dan terpercaya.
+
+---
+
+## 2. Target Pengguna (Target Audience)
+
+* **Gamer Mobile/Casual & Hardcore:** Remaja hingga dewasa muda (usia 12–30 tahun) yang aktif memainkan game mobile populer.
+* **Reseller/Joki Game:** Pengguna yang sering melakukan transaksi top-up dalam jumlah besar atau rutin.
+
+---
+
+## 3. Fitur Utama & Kebutuhan Fungsional (Key Features & Functional Requirements)
+
+### A. Desain Antarmuka (UI/UX) & Tema Warna
+
+* **Warna Dominan:**
+* **Putih:** Sebagai warna latar belakang utama (`#FFFFFF` atau `#F8FAFC`) agar tampilan bersih dan mudah dibaca.
+* **Biru:** Sebagai warna aksen utama (`#2563EB` / *Royal Blue* atau `#0284C7`) untuk tombol *Call to Action* (CTA), navigasi, dan elemen interaktif.
+
+
+* **Responsif:** Tối ưu hóa untuk perangkat *Mobile*, *Tablet*, dan *Desktop*.
+
+### B. Halaman Utama (Homepage)
+
+1. **Banner Utama / Carousel:** Menampilkan promo atau game unggulan yang sedang trending.
+2. **Popup Iklan Diskon (Promotional Popup):**
+* *Deskripsi:* Sebuah *modal popup* yang otomatis muncul di tengah layar sesaat setelah pengguna membuka halaman utama (*Home*).
+* *Konten:* Menampilkan informasi diskon spesial, *flash sale*, atau event game tertentu (contoh: "Diskon 50% Diamond MLBB khusus hari ini!").
+* *Interaksi:*
+* Tombol "Ambil Promo" / "Beli Sekarang" yang mengarahkan pengguna langsung ke halaman game terkait.
+* Tombol "X" (Tutup) atau klik di luar area popup untuk menutupnya.
+* Opsi *"Jangan tampilkan lagi hari ini"* (opsional menggunakan *localStorage*).
+
+
+
+
+3. **Daftar Game (Game Catalog):**
+* Menampilkan grid ikon game populer yang bisa di-top-up (Mobile Legends, Free Fire, PUBG Mobile, Genshin Impact, Valorant, dll).
+* Fitur Pencarian (Search Bar) untuk memudahkan pengguna mencari game.
+
+
+
+### C. Halaman Detail Produk & Transaksi (Checkout Flow)
+
+1. **Form Input Data Akun:**
+* Masukkan User ID & Zone ID (untuk Mobile Legends).
+* Masukkan Player ID (untuk Free Fire, PUBG Mobile, dll).
+* Validasi otomatis nama akun untuk meminimalisir salah input.
+
+
+2. **Pilihan Nominal Top-Up:** Menampilkan daftar nominal (misal: 86 Diamonds, 355 Diamonds, dll) beserta harga rupiahnya.
+3. **Metode Pembayaran (Payment Gateway Integration):**
+* *Virtual Account* (BCA, Mandiri, BNI, BRI, dll).
+* *E-Wallet* (GoPay, OVO, DANA, ShopeePay, QRIS).
+* *Convenience Store* (Alfamart, Indomaret).
+
+
+4. **Konfirmasi & Invoice:** Menampilkan ringkasan pesanan dan status transaksi *real-time*.
+
+### D. Fitur Pendukung (Opsional/Fase Lanjutan)
+
+* **Sistem Member/Akun:** Login menggunakan Google atau nomor WhatsApp untuk melihat riwayat transaksi dan mendapatkan poin *cashback*.
+* **Layanan Pelanggan (Live Chat):** Widget bantuan di sudut kanan bawah untuk kendala transaksi.
+
+---
+
+## 4. Alur Pengguna (User Flow) - Popup Iklan Diskon
+
+1. Pengguna membuka URL `topupku.com`.
+2. Halaman *Home* dimuat, dan dalam 1–2 detik, **Popup Diskon** muncul di tengah layar dengan animasi lembut (*fade-in*).
+3. Pengguna membaca promo yang ditawarkan:
+* **Opsi A:** Klik tombol promo $\rightarrow$ Dialihkan ke halaman game yang sedang diskon.
+* **Opsi B:** Klik tombol *Close* (X) $\rightarrow$ Popup tertutup, pengguna dapat melanjutkan browsing beranda.
+
+
+
+---
+
+## 5. Non-Functional Requirements (Kebutuhan Non-Fungsional)
+
+* **Performa:** Kecepatan muat halaman (*Load Time*) di bawah 2 detik.
+* **Keamanan:** Menggunakan HTTPS, enkripsi data transaksi, serta sistem verifikasi pembayaran otomatis.
+* **Skalabilitas:** Mampu menanggung lonjakan traffic saat ada event *flash sale* besar-besaran.
+
+---
+
+*PRD ini dapat disesuaikan lebih lanjut jika Anda ingin menambahkan fitur spesifik seperti sistem *refill* otomatis via API publisher game atau integrasi *payment gateway* tertentu.*
