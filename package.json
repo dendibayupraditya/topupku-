@@ -1,17 +1,12 @@
 {
   "name": "topupku-web",
   "version": "1.0.0",
-  "description": "Website Top-Up Game & Voucher Online Topupku (Google Stitch UI Integration & PRD Implementation)",
-  "main": "server.js",
+  "description": "Website Top-Up Game & Voucher Online Topupku",
   "scripts": {
-    "start": "node server.js",
     "dev": "node server.js"
   },
   "keywords": [
     "topupku",
-    "google-stitch",
-    "mcp",
-    "game-topup",
     "ecommerce"
   ],
   "author": "Topupku",
