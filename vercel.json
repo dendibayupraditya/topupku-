@@ -1,9 +1,3 @@
 {
-  "cleanUrls": true,
-  "rewrites": [
-    { "source": "/checkout", "destination": "/checkout.html" },
-    { "source": "/lacak", "destination": "/lacak.html" },
-    { "source": "/presentasi", "destination": "/presentasi.html" },
-    { "source": "/presentasi_5slide", "destination": "/presentasi_5slide.html" }
-  ]
+  "cleanUrls": true
 }
