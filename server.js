@@ -79,7 +79,13 @@ const server = http.createServer(async (req, res) => {
     pathname = '/index.html';
   }
 
-  const filePath = path.join(__dirname, pathname);
+  let filePath = path.join(__dirname, pathname);
+
+  // Jika file tanpa ekstensi diminta (misal: /checkout atau /lacak), otomatis arahkan ke .html
+  if (!fs.existsSync(filePath) && fs.existsSync(filePath + '.html')) {
+    filePath = filePath + '.html';
+    pathname = pathname + '.html';
+  }
 
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {
