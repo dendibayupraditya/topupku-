@@ -5,26 +5,26 @@ const path = require('path');
 
 const PORT = process.env.PORT || 3000;
 const MIME_TYPES = {
-  '.html': 'text/html',
-  '.css': 'text/css',
-  '.js': 'text/javascript',
-  '.json': 'application/json',
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.gif': 'image/gif',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
-  '.txt': 'text/plain'
+  '.txt': 'text/plain; charset=utf-8'
 };
 
 function findFile(reqPath) {
-  let target = reqPath;
+  let target = reqPath.split('?')[0];
   if (target === '/' || target === '') {
     target = '/index.html';
   }
 
-  // Coba beberapa kemungkinan path (karena __dirname vs process.cwd() di Vercel Lambda)
+  // Coba beberapa kemungkinan path (__dirname vs process.cwd() di Vercel Lambda)
   const candidates = [
     path.join(__dirname, target),
     path.join(process.cwd(), target),
@@ -44,14 +44,13 @@ function findFile(reqPath) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const parsedUrl = new URL(req.url, `http://localhost:${PORT}`);
+  const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   let pathname = parsedUrl.pathname;
 
   // 1. Tangani Rute API Serverless (/api/...)
   if (pathname.startsWith('/api/')) {
     const apiFile = pathname.replace(/^\/api\//, '').split('/')[0].replace(/\.js$/, '');
     
-    // Cari file API di __dirname atau process.cwd()
     let apiFilePath = path.join(__dirname, 'api', `${apiFile}.js`);
     if (!fs.existsSync(apiFilePath)) {
       apiFilePath = path.join(process.cwd(), 'api', `${apiFile}.js`);
@@ -101,19 +100,25 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  // 2. Tangani File Statis (index.html, checkout.html, lacak.html, dll)
+  // 2. Tangani File Statis (index.html, checkout.html, lacak.html, assets, dll)
   const resolvedPath = findFile(pathname);
 
   if (resolvedPath) {
-    const ext = path.extname(resolvedPath).toLowerCase();
-    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    try {
+      const content = fs.readFileSync(resolvedPath);
+      const ext = path.extname(resolvedPath).toLowerCase();
+      const contentType = MIME_TYPES[ext] || 'application/octet-stream';
 
-    res.writeHead(200, {
-      'Content-Type': contentType,
-      'Access-Control-Allow-Origin': '*'
-    });
-    fs.createReadStream(resolvedPath).pipe(res);
-    return;
+      res.writeHead(200, {
+        'Content-Type': contentType,
+        'Content-Length': Buffer.byteLength(content),
+        'Access-Control-Allow-Origin': '*'
+      });
+      res.end(content);
+      return;
+    } catch (readErr) {
+      console.error('File read error:', readErr);
+    }
   }
 
   // Fallback 404
@@ -121,9 +126,11 @@ const server = http.createServer(async (req, res) => {
   res.end(`<h1>404 Not Found</h1><p>Halaman tidak ditemukan: ${pathname}</p>`);
 });
 
-// Jalankan server jika dijalankan langsung atau di port Vercel
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Topupku server berjalan di: http://localhost:${PORT}`);
-});
+// Hanya jalankan server.listen jika berjalan lokal di komputer (bukan di Vercel Lambda)
+if (!process.env.VERCEL) {
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`Topupku local server berjalan di: http://localhost:${PORT}`);
+  });
+}
 
 module.exports = server;
