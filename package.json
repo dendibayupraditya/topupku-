@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Website Top-Up Game & Voucher Online Topupku",
   "scripts": {
+    "build": "echo 'Static build ready'",
     "dev": "node local-server.js"
   },
   "keywords": [

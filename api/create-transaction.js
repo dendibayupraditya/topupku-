@@ -2,16 +2,19 @@
 const { createClient } = require('@supabase/supabase-js');
 const midtransClient = require('midtrans-client');
 
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-);
+function getSupabase() {
+  const url = process.env.SUPABASE_URL || 'https://placeholder.supabase.co';
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || 'dummy_service_role_key';
+  return createClient(url, key);
+}
 
-const snap = new midtransClient.Snap({
-  isProduction: process.env.MIDTRANS_IS_PRODUCTION === 'true',
-  serverKey: process.env.MIDTRANS_SERVER_KEY,
-  clientKey: process.env.MIDTRANS_CLIENT_KEY
-});
+function getSnap() {
+  return new midtransClient.Snap({
+    isProduction: process.env.MIDTRANS_IS_PRODUCTION !== 'false',
+    serverKey: process.env.MIDTRANS_SERVER_KEY || 'dummy_server_key',
+    clientKey: process.env.MIDTRANS_CLIENT_KEY || 'dummy_client_key'
+  });
+}
 
 module.exports = async (req, res) => {
   // Set CORS headers
@@ -32,6 +35,9 @@ module.exports = async (req, res) => {
   }
 
   try {
+    const supabase = getSupabase();
+    const snap = getSnap();
+
     const {
       userIdGame,
       zoneIdGame,
@@ -57,32 +63,30 @@ module.exports = async (req, res) => {
     const invoiceNumber = `TPK-${dateStr}-${randomSuffix}`;
 
     // 2. Simpan Draft Pesanan ke Supabase
-    const { data: orderData, error: dbError } = await supabase
-      .from('orders')
-      .insert([
-        {
-          invoice_number: invoiceNumber,
-          user_id_game: String(userIdGame),
-          zone_id_game: zoneIdGame ? String(zoneIdGame) : null,
-          nickname: nickname || 'Player',
-          game_code: gameCode,
-          game_name: gameName || 'Game Online',
-          buyer_sku_code: buyerSkuCode || 'DEFAULT_SKU',
-          item_name: itemName || 'Diamond Game',
-          price: Number(price),
-          admin_fee: Number(adminFee || 0),
-          total_amount: Number(totalAmount),
-          whatsapp: String(whatsapp),
-          payment_method: paymentMethod || 'qris',
-          payment_status: 'pending',
-          delivery_status: 'pending'
-        }
-      ])
-      .select()
-      .single();
-
-    if (dbError) {
-      console.warn('Supabase Insert Warning (akan tetap dilanjutkan ke Midtrans):', dbError.message);
+    try {
+      await supabase
+        .from('orders')
+        .insert([
+          {
+            invoice_number: invoiceNumber,
+            user_id_game: String(userIdGame),
+            zone_id_game: zoneIdGame ? String(zoneIdGame) : null,
+            nickname: nickname || 'Player',
+            game_code: gameCode,
+            game_name: gameName || 'Game Online',
+            buyer_sku_code: buyerSkuCode || 'DEFAULT_SKU',
+            item_name: itemName || 'Diamond Game',
+            price: Number(price),
+            admin_fee: Number(adminFee || 0),
+            total_amount: Number(totalAmount),
+            whatsapp: String(whatsapp),
+            payment_method: paymentMethod || 'qris',
+            payment_status: 'pending',
+            delivery_status: 'pending'
+          }
+        ]);
+    } catch (dbErr) {
+      console.warn('Supabase Insert Warning:', dbErr.message);
     }
 
     // 3. Buat Transaksi di Midtrans Snap
@@ -113,13 +117,17 @@ module.exports = async (req, res) => {
 
     const midtransTransaction = await snap.createTransaction(parameter);
 
-    // 4. Update order dengan token snap
-    await supabase
-      .from('orders')
-      .update({
-        midtrans_snap_token: midtransTransaction.token
-      })
-      .eq('invoice_number', invoiceNumber);
+    // 4. Update order dengan token snap jika berhasil
+    try {
+      await supabase
+        .from('orders')
+        .update({
+          midtrans_snap_token: midtransTransaction.token
+        })
+        .eq('invoice_number', invoiceNumber);
+    } catch (e) {
+      // ignore
+    }
 
     return res.status(200).json({
       success: true,

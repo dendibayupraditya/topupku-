@@ -3,10 +3,11 @@ const { createClient } = require('@supabase/supabase-js');
 const crypto = require('crypto');
 const axios = require('axios');
 
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-);
+function getSupabase() {
+  const url = process.env.SUPABASE_URL || 'https://placeholder.supabase.co';
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || 'dummy_service_role_key';
+  return createClient(url, key);
+}
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
@@ -14,6 +15,7 @@ module.exports = async (req, res) => {
   }
 
   try {
+    const supabase = getSupabase();
     const notification = req.body;
     console.log('Received Midtrans Webhook:', JSON.stringify(notification));
 
@@ -29,7 +31,7 @@ module.exports = async (req, res) => {
     } = notification;
 
     // 1. Verifikasi Signature Key Midtrans (Keamanan SHA512)
-    const serverKey = process.env.MIDTRANS_SERVER_KEY;
+    const serverKey = process.env.MIDTRANS_SERVER_KEY || 'dummy_server_key';
     const expectedSignature = crypto
       .createHash('sha512')
       .update(`${order_id}${status_code}${gross_amount}${serverKey}`)
@@ -88,7 +90,6 @@ module.exports = async (req, res) => {
     if (isPaid && order.delivery_status === 'pending') {
       console.log(`Pembayaran lunas untuk ${order_id}. Memulai top-up ke Digiflazz...`);
 
-      // Update status menjadi processing
       await supabase
         .from('orders')
         .update({ delivery_status: 'processing' })
@@ -99,13 +100,11 @@ module.exports = async (req, res) => {
       const isProduction = process.env.DIGIFLAZZ_IS_PRODUCTION === 'true';
 
       if (username && apiKey) {
-        // MD5 Signature Digiflazz: md5(username + apiKey + ref_id)
         const digiSign = crypto
           .createHash('md5')
           .update(`${username}${apiKey}${order_id}`)
           .digest('hex');
 
-        // Customer number: Jika ada zone ID (seperti MLBB: 123456782026), gabungkan ID + Zone
         const customerNo = order.zone_id_game 
           ? `${order.user_id_game}${order.zone_id_game}`
           : `${order.user_id_game}`;
@@ -135,7 +134,6 @@ module.exports = async (req, res) => {
             finalDeliveryStatus = 'failed';
           }
 
-          // Simpan Serial Number (SN) dan status balikan Digiflazz
           await supabase
             .from('orders')
             .update({

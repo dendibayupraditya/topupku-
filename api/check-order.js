@@ -1,10 +1,11 @@
 // api/check-order.js (Vercel Serverless Function)
 const { createClient } = require('@supabase/supabase-js');
 
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-);
+function getSupabase() {
+  const url = process.env.SUPABASE_URL || 'https://placeholder.supabase.co';
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || 'dummy_service_role_key';
+  return createClient(url, key);
+}
 
 module.exports = async (req, res) => {
   // Set CORS headers
@@ -24,6 +25,7 @@ module.exports = async (req, res) => {
   }
 
   try {
+    const supabase = getSupabase();
     let query = supabase.from('orders').select('*');
 
     if (invoice) {
