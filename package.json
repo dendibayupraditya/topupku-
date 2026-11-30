@@ -2,9 +2,10 @@
   "name": "topupku-web",
   "version": "1.0.0",
   "description": "Website Top-Up Game & Voucher Online Topupku",
+  "main": "server.js",
   "scripts": {
-    "build": "echo 'Static build ready'",
-    "dev": "node local-server.js"
+    "start": "node server.js",
+    "dev": "node server.js"
   },
   "keywords": [
     "topupku",

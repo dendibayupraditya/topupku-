@@ -18,6 +18,31 @@ const MIME_TYPES = {
   '.txt': 'text/plain'
 };
 
+function findFile(reqPath) {
+  let target = reqPath;
+  if (target === '/' || target === '') {
+    target = '/index.html';
+  }
+
+  // Coba beberapa kemungkinan path (karena __dirname vs process.cwd() di Vercel Lambda)
+  const candidates = [
+    path.join(__dirname, target),
+    path.join(process.cwd(), target),
+    path.join(__dirname, `${target}.html`),
+    path.join(process.cwd(), `${target}.html`)
+  ];
+
+  for (const c of candidates) {
+    if (fs.existsSync(c)) {
+      try {
+        const stat = fs.statSync(c);
+        if (stat.isFile()) return c;
+      } catch (e) {}
+    }
+  }
+  return null;
+}
+
 const server = http.createServer(async (req, res) => {
   const parsedUrl = new URL(req.url, `http://localhost:${PORT}`);
   let pathname = parsedUrl.pathname;
@@ -25,13 +50,16 @@ const server = http.createServer(async (req, res) => {
   // 1. Tangani Rute API Serverless (/api/...)
   if (pathname.startsWith('/api/')) {
     const apiFile = pathname.replace(/^\/api\//, '').split('/')[0].replace(/\.js$/, '');
-    const apiFilePath = path.join(__dirname, 'api', `${apiFile}.js`);
+    
+    // Cari file API di __dirname atau process.cwd()
+    let apiFilePath = path.join(__dirname, 'api', `${apiFile}.js`);
+    if (!fs.existsSync(apiFilePath)) {
+      apiFilePath = path.join(process.cwd(), 'api', `${apiFile}.js`);
+    }
 
     if (fs.existsSync(apiFilePath)) {
-      // Parse query string
       req.query = Object.fromEntries(parsedUrl.searchParams.entries());
 
-      // Parse JSON body jika method POST/PUT/PATCH
       let bodyData = '';
       req.on('data', chunk => {
         bodyData += chunk.toString();
@@ -48,7 +76,6 @@ const server = http.createServer(async (req, res) => {
           req.body = {};
         }
 
-        // Mock method status dan json khas Vercel/Express
         res.status = function (code) {
           this.statusCode = code;
           return this;
@@ -74,37 +101,29 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  // 2. Tangani File Statis
-  if (pathname === '/') {
-    pathname = '/index.html';
-  }
+  // 2. Tangani File Statis (index.html, checkout.html, lacak.html, dll)
+  const resolvedPath = findFile(pathname);
 
-  let filePath = path.join(__dirname, pathname);
-
-  // Jika file tanpa ekstensi diminta (misal: /checkout atau /lacak), otomatis arahkan ke .html
-  if (!fs.existsSync(filePath) && fs.existsSync(filePath + '.html')) {
-    filePath = filePath + '.html';
-    pathname = pathname + '.html';
-  }
-
-  fs.stat(filePath, (err, stats) => {
-    if (err || !stats.isFile()) {
-      res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-      res.end(`<h1>404 Not Found</h1><p>Halaman tidak ditemukan: ${pathname}</p>`);
-      return;
-    }
-
-    const ext = path.extname(filePath).toLowerCase();
+  if (resolvedPath) {
+    const ext = path.extname(resolvedPath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
 
     res.writeHead(200, {
       'Content-Type': contentType,
       'Access-Control-Allow-Origin': '*'
     });
-    fs.createReadStream(filePath).pipe(res);
-  });
+    fs.createReadStream(resolvedPath).pipe(res);
+    return;
+  }
+
+  // Fallback 404
+  res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+  res.end(`<h1>404 Not Found</h1><p>Halaman tidak ditemukan: ${pathname}</p>`);
 });
 
+// Jalankan server jika dijalankan langsung atau di port Vercel
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Topupku local server berjalan di: http://localhost:${PORT}`);
+  console.log(`Topupku server berjalan di: http://localhost:${PORT}`);
 });
+
+module.exports = server;
